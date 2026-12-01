@@ -3,509 +3,489 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PEPE Airdrop</title>
-<!-- Telegram Web App Script -->
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>PEPE TAP - Dashboard</title>
 <style>
-  :root {
-    --bg-color: var(--tg-theme-bg-color, #0f2027);
-    --text-color: var(--tg-theme-text-color, #ffffff);
-    --hint-color: var(--tg-theme-hint-color, #aaaaaa);
-    --button-color: var(--tg-theme-button-color, #2ecc71);
-    --button-text: var(--tg-theme-button-text-color, #ffffff);
-    --secondary-bg: var(--tg-theme-secondary-bg-color, #1a1a2e);
-  }
-
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; font-family:'Segoe UI',Arial,sans-serif; }
 
   body {
-    background: var(--bg-color);
-    color: var(--text-color);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    min-height:100vh;
+    background:#05050f;
+    display:flex; justify-content:center; align-items:center;
+    padding:10px;
   }
 
-  /* ===== HEADER ===== */
-  .header {
-    padding: 15px;
-    text-align: center;
-    background: var(--secondary-bg);
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+  /* ===== MOBILE FRAME ===== */
+  .phone-frame {
+    width:100%; max-width:420px; height:100vh; max-height:860px;
+    background:linear-gradient(160deg,#0f2027,#203a43,#2c5362);
+    border-radius:36px;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    position:relative;
+    box-shadow:0 0 60px rgba(46,204,113,.35), 0 0 0 6px #111;
+    animation:bgShift 8s ease-in-out infinite alternate;
   }
-  .user-info {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  .avatar {
-    width: 36px; height: 36px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: bold; font-size: 16px;
-  }
-  .username { font-weight: bold; font-size: 16px; }
-  .balance-container {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    margin-top: 5px;
-  }
-  .coin-icon { width: 32px; height: 32px; }
-  .balance { font-size: 36px; font-weight: 900; color: #f1c40f; text-shadow: 0 0 15px rgba(241,196,15,0.4); }
-
-  /* ===== MAIN CONTENT AREA ===== */
-  .content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 15px;
-    padding-bottom: 80px; /* Space for bottom nav */
+  @keyframes bgShift {
+    0%   { background:linear-gradient(160deg,#0f2027,#203a43,#2c5362); }
+    50%  { background:linear-gradient(160deg,#1a0033,#3a1c71,#2c5362); }
+    100% { background:linear-gradient(160deg,#0f2027,#134e5e,#71b280); }
   }
 
-  /* TAB: TAP */
-  .tap-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
-  .pepe-btn {
-    width: 240px; height: 240px;
-    border-radius: 50%;
-    border: 4px solid #f1c40f;
-    background: radial-gradient(circle at 30% 30%, #4ade80, #166534);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 100px;
-    cursor: pointer;
-    box-shadow: 0 0 40px rgba(46,204,113,0.4), inset 0 -10px 20px rgba(0,0,0,0.3);
-    transition: transform 0.08s;
-    animation: pulse 3s infinite;
+  /* ===== DASHBOARD HEADER ===== */
+  .dashboard-header {
+    text-align:center;
+    padding:18px 15px 8px;
+    background:rgba(0,0,0,.35);
+    border-bottom:2px solid rgba(46,204,113,.4);
   }
-  .pepe-btn:active { transform: scale(0.93); animation: none; }
-  @keyframes pulse { 50% { box-shadow: 0 0 60px rgba(46,204,113,0.6); } }
+  .dashboard-header h1 {
+    font-size:26px; letter-spacing:6px;
+    background:linear-gradient(90deg,#2ecc71,#f1c40f,#2ecc71);
+    background-size:200%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:shine 3s linear infinite;
+  }
+  @keyframes shine { to { background-position:200%; } }
+  .dashboard-header p { font-size:12px; color:#9fd8b4; margin-top:3px; }
 
-  .energy-bar-container {
-    width: 100%; max-width: 300px;
-    margin-top: 30px;
+  /* ===== PEPE IMAGE ===== */
+  .pepe-area {
+    flex:1;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+    padding:10px;
   }
-  .energy-text { display: flex; justify-content: space-between; font-size: 14px; color: var(--hint-color); margin-bottom: 6px; }
-  .energy-bar { height: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
-  .energy-fill { height: 100%; background: linear-gradient(90deg, #00f2fe, #4facfe); width: 100%; transition: width 0.2s; }
+  .pepe-img {
+    width:200px; height:200px;
+    border-radius:50%;
+    object-fit:cover;
+    cursor:pointer;
+    border:4px solid #f1c40f;
+    box-shadow:0 0 40px rgba(241,196,15,.6), 0 0 80px rgba(46,204,113,.3);
+    transition:transform .08s;
+    animation:breathe 2.5s ease-in-out infinite;
+  }
+  .pepe-img:active { transform:scale(.92); animation:none; }
+  @keyframes breathe { 50% { box-shadow:0 0 60px rgba(241,196,15,.9), 0 0 100px rgba(46,204,113,.5); } }
 
-  /* TAB: TASKS */
-  .task-card {
-    background: var(--secondary-bg);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 16px;
-    padding: 15px;
-    margin-bottom: 12px;
-    display: flex; align-items: center; gap: 12px;
-  }
-  .task-icon { font-size: 28px; }
-  .task-info { flex: 1; }
-  .task-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
-  .task-reward { font-size: 13px; color: #f1c40f; }
-  .task-btn {
-    background: var(--button-color);
-    color: var(--button-text);
-    border: none;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-weight: bold;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .task-btn:disabled { background: #555; color: #888; }
+  .tap-hint { color:#f1c40f; font-size:13px; margin-top:10px; animation:blink 1.5s infinite; }
+  @keyframes blink { 50% { opacity:.3; } }
 
-  /* TAB: REFERRALS */
-  .referral-box {
-    background: var(--secondary-bg);
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-    margin-bottom: 15px;
-  }
-  .referral-link {
-    background: rgba(255,255,255,0.05);
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    color: var(--hint-color);
-    word-break: break-all;
-    margin: 15px 0;
-    border: 1px dashed rgba(255,255,255,0.2);
-  }
-  .copy-btn {
-    background: var(--button-color);
-    color: var(--button-text);
-    border: none;
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: bold;
-    width: 100%;
-    cursor: pointer;
-  }
-
-  /* TAB: WALLET */
-  .wallet-box {
-    background: var(--secondary-bg);
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-  }
-  .wallet-input {
-    width: 100%;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.2);
-    color: var(--text-color);
-    padding: 14px;
-    border-radius: 12px;
-    font-size: 14px;
-    margin: 15px 0;
-    outline: none;
-  }
-  .wallet-input:focus { border-color: #2ecc71; }
-  .connect-btn {
-    background: linear-gradient(135deg, #0088cc, #005f8f);
-    color: white;
-    border: none;
-    padding: 14px;
-    border-radius: 12px;
-    font-weight: bold;
-    font-size: 16px;
-    width: 100%;
-    cursor: pointer;
-  }
-
-  /* ===== BOTTOM NAV ===== */
-  .bottom-nav {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: var(--secondary-bg);
-    border-top: 1px solid rgba(255,255,255,0.1);
-    display: flex;
-    justify-content: space-around;
-    padding: 10px 0 20px;
-    z-index: 50;
-  }
-  .nav-item {
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    color: var(--hint-color);
-    font-size: 11px;
-    cursor: pointer;
-    padding: 5px 15px;
-    transition: color 0.2s;
-  }
-  .nav-item.active { color: var(--button-color); }
-  .nav-item .icon { font-size: 22px; }
-
-  /* Floating +1 Animation */
   .float-plus {
-    position: absolute; font-size: 28px; font-weight: 900; color: #f1c40f;
-    pointer-events: none; text-shadow: 0 0 10px rgba(241,196,15,0.8);
-    animation: floatUp 1s ease-out forwards;
+    position:absolute; font-size:28px; font-weight:900; color:#2ecc71;
+    pointer-events:none; text-shadow:0 0 12px #2ecc71;
+    animation:floatUp 1s ease-out forwards;
   }
-  @keyframes floatUp { to { transform: translateY(-120px) scale(1.5); opacity: 0; } }
+  @keyframes floatUp { to { transform:translateY(-140px) scale(1.6); opacity:0; } }
+
+  /* ===== STATS CARDS ===== */
+  .stats-row {
+    display:flex; gap:10px;
+    padding:10px 15px;
+  }
+  .stat-card {
+    flex:1;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:16px;
+    padding:10px; text-align:center;
+  }
+  .stat-card .label { font-size:11px; letter-spacing:2px; color:#aaa; }
+  .stat-card .value { font-size:24px; font-weight:900; }
+  #pointsCard .value { color:#f1c40f; text-shadow:0 0 10px rgba(241,196,15,.5); }
+  #energyCard .value { color:#00f2fe; text-shadow:0 0 10px rgba(0,242,254,.5); }
+  .mini-bar { height:6px; background:rgba(255,255,255,.12); border-radius:6px; margin-top:6px; overflow:hidden; }
+  .mini-fill { height:100%; border-radius:6px; transition:width .2s; }
+  #energyFill { background:linear-gradient(90deg,#00f2fe,#4facfe); width:100%; }
+
+  /* ===== TASKS ===== */
+  .tasks-box {
+    background:rgba(0,0,0,.4);
+    border-top:2px solid rgba(46,204,113,.4);
+    padding:12px 15px 80px;
+    flex:1; overflow-y:auto;
+  }
+  .tasks-box h2 { font-size:15px; color:#2ecc71; margin-bottom:10px; letter-spacing:2px; }
+  .task {
+    display:flex; align-items:center; gap:10px;
+    background:linear-gradient(90deg,rgba(46,204,113,.12),rgba(241,196,15,.1));
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px; padding:10px; margin-bottom:8px;
+  }
+  .task .t-icon { font-size:26px; }
+  .task .t-info { flex:1; }
+  .task .t-name { font-size:14px; font-weight:bold; }
+  .task .t-reward { font-size:11px; color:#f1c40f; }
+  .start-btn {
+    background:linear-gradient(135deg,#2ecc71,#27ae60);
+    border:none; color:#fff; font-weight:bold; font-size:12px;
+    padding:8px 14px; border-radius:20px; cursor:pointer;
+    box-shadow:0 4px 12px rgba(46,204,113,.4);
+    transition:transform .15s;
+  }
+  .start-btn:active { transform:scale(.9); }
+  .start-btn.done { background:#555; box-shadow:none; cursor:default; }
+
+  /* ===== PAYOUT BUTTON ===== */
+  .payout-btn {
+    position:absolute;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    width:85%;
+    padding:16px;
+    background:linear-gradient(135deg, #f1c40f, #e67e22, #f1c40f);
+    background-size:200%;
+    border:none;
+    border-radius:30px;
+    color:#000;
+    font-size:18px;
+    font-weight:900;
+    letter-spacing:2px;
+    cursor:pointer;
+    box-shadow:0 8px 25px rgba(241,196,15,.5);
+    animation:shine 3s linear infinite, bounce 2s infinite;
+    z-index:20;
+  }
+  .payout-btn:active { transform:translateX(-50%) scale(0.95); }
+  @keyframes bounce { 0%, 100% { transform:translateX(-50%) translateY(0); } 50% { transform:translateX(-50%) translateY(-5px); } }
+
+  /* ===== PAYOUT MODAL ===== */
+  .modal-overlay {
+    position:absolute; inset:0;
+    background:rgba(0,0,0,.85);
+    backdrop-filter:blur(8px);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity .3s;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-overlay.active { opacity:1; pointer-events:all; }
+  
+  .modal-box {
+    background:linear-gradient(160deg,#1a1a2e,#16213e);
+    border:1px solid rgba(241,196,15,.3);
+    border-radius:24px;
+    padding:25px;
+    width:100%;
+    text-align:center;
+    transform:scale(0.8);
+    transition:transform .3s;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);
+  }
+  .modal-overlay.active .modal-box { transform:scale(1); }
+
+  .modal-box h3 { color:#f1c40f; font-size:22px; margin-bottom:5px; }
+  .modal-box .balance-display { 
+    font-size:32px; font-weight:900; color:#2ecc71; 
+    margin:15px 0; text-shadow:0 0 15px rgba(46,204,113,.5); 
+  }
+  .modal-box .min-info { font-size:12px; color:#aaa; margin-bottom:20px; }
+
+  .input-group { text-align:left; margin-bottom:15px; }
+  .input-group label { display:block; font-size:12px; color:#aaa; margin-bottom:5px; letter-spacing:1px; }
+  .input-group input, .input-group select {
+    width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.05); color:#fff; font-size:14px; outline:none;
+  }
+  .input-group input:focus { border-color:#f1c40f; }
+
+  .modal-actions { display:flex; gap:10px; margin-top:20px; }
+  .modal-btn {
+    flex:1; padding:14px; border-radius:14px; border:none;
+    font-weight:bold; font-size:15px; cursor:pointer; transition:transform .15s;
+  }
+  .modal-btn:active { transform:scale(0.95); }
+  .btn-cancel { background:rgba(255,255,255,.1); color:#fff; }
+  .btn-confirm { background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; box-shadow:0 5px 15px rgba(46,204,113,.4); }
 
   /* Toast */
   .toast {
-    position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
-    background: rgba(46,204,113,0.95); color: #fff; padding: 12px 24px;
-    border-radius: 30px; font-weight: bold; font-size: 14px;
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 999;
-    text-align: center; width: 85%; max-width: 350px;
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    background:rgba(46,204,113,.95); color:#fff; padding:14px 24px;
+    border-radius:30px; font-weight:bold; font-size:15px;
+    opacity:0; pointer-events:none; transition:.3s; z-index:200;
+    text-align:center; width:80%;
   }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.error { background: rgba(231, 76, 60, 0.95); }
-
-  .tab-content { display: none; }
-  .tab-content.active { display: block; }
+  .toast.show { opacity:1; }
+  .toast.error { background:rgba(231, 76, 60, 0.95); }
 </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <div class="header">
-    <div class="user-info">
-      <div class="avatar" id="userAvatar">U</div>
-      <div class="username" id="userName">Telegram User</div>
+<div class="phone-frame">
+
+  <!-- DASHBOARD HEADER -->
+  <div class="dashboard-header">
+    <h1>📊 DASHBOARD</h1>
+    <p>Tap PEPE • Earn Points • Get Airdrop 🚀</p>
+  </div>
+
+  <!-- PEPE PHOTO 200x200 CENTER -->
+  <div class="pepe-area" id="pepeArea">
+    <img class="pepe-img" id="pepeImg"
+         src="https://cryptologos.cc/logos/pepe-pepe-logo.png"
+         onerror="this.onerror=null;this.src='https://assets.coingecko.com/coins/images/29560/small/pepe-token.jpeg?1685922937'"
+         alt="PEPE COIN">
+    <div class="tap-hint">👆 TAP THE PEPE COIN TO EARN</div>
+  </div>
+
+  <!-- SEPARATE POINTS & ENERGY -->
+  <div class="stats-row">
+    <div class="stat-card" id="pointsCard">
+      <div class="label">⭐ POINTS</div>
+      <div class="value" id="points">0</div>
     </div>
-    <div class="balance-container">
-      <span style="font-size: 28px;">🪙</span>
-      <div class="balance" id="balance">0</div>
+    <div class="stat-card" id="energyCard">
+      <div class="label">⚡ ENERGY</div>
+      <div class="value"><span id="energy">1000</span></div>
+      <div class="mini-bar"><div class="mini-fill" id="energyFill"></div></div>
     </div>
   </div>
 
-  <!-- CONTENT -->
-  <div class="content">
-    
-    <!-- TAB 1: TAP -->
-    <div class="tab-content active" id="tab-tap">
-      <div class="tap-tab">
-        <div class="pepe-btn" id="tapBtn">🐸</div>
-        <div class="energy-bar-container">
-          <div class="energy-text">
-            <span>⚡ Energy</span>
-            <span><span id="energy">1000</span> / <span id="maxEnergy">1000</span></span>
-          </div>
-          <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
-        </div>
+  <!-- TASKS WITH LINKS -->
+  <div class="tasks-box">
+    <h2>🎯 TASKS — EARN BONUS</h2>
+
+    <div class="task">
+      <div class="t-icon">📺</div>
+      <div class="t-info">
+        <div class="t-name">Watch & Earn</div>
+        <div class="t-reward">Reward: +500 Points</div>
       </div>
+      <!-- LINK 1 ADDED HERE -->
+      <button class="start-btn" data-link="https://uplcm.com/4/12377775" data-reward="500" data-name="Watch & Earn">START NOW</button>
     </div>
 
-    <!-- TAB 2: TASKS -->
-    <div class="tab-content" id="tab-tasks">
-      <h3 style="margin-bottom: 15px; color: var(--button-color);">🎯 Daily Tasks</h3>
-      
-      <div class="task-card">
-        <div class="task-icon">📢</div>
-        <div class="task-info">
-          <div class="task-title">Join Telegram Channel</div>
-          <div class="task-reward">+1,000 Points</div>
-        </div>
-        <button class="task-btn" onclick="completeTask(this, 1000, 'https://t.me/cryptoolanka')">Start</button>
+    <div class="task">
+      <div class="t-icon">🔔</div>
+      <div class="t-info">
+        <div class="t-name">Subscribe & Earn</div>
+        <div class="t-reward">Reward: +1000 Points</div>
       </div>
-
-      <div class="task-card">
-        <div class="task-icon">📺</div>
-        <div class="task-info">
-          <div class="task-title">Watch Promo Video</div>
-          <div class="task-reward">+500 Points</div>
-        </div>
-        <button class="task-btn" onclick="completeTask(this, 500, 'https://youtube.com')">Start</button>
-      </div>
-
-      <div class="task-card">
-        <div class="task-icon">🐦</div>
-        <div class="task-info">
-          <div class="task-title">Follow on Twitter / X</div>
-          <div class="task-reward">+750 Points</div>
-        </div>
-        <button class="task-btn" onclick="completeTask(this, 750, 'https://twitter.com')">Start</button>
-      </div>
+      <!-- LINK 2 ADDED HERE -->
+      <button class="start-btn" data-link="https://uplcm.com/4/12377859" data-reward="1000" data-name="Subscribe & Earn">START NOW</button>
     </div>
 
-    <!-- TAB 3: REFERRALS -->
-    <div class="tab-content" id="tab-referrals">
-      <div class="referral-box">
-        <h3 style="margin-bottom: 10px;">👥 Invite Friends</h3>
-        <p style="color: var(--hint-color); font-size: 14px; margin-bottom: 15px;">
-          You and your friend both receive <b style="color:#f1c40f">2,500 Points</b> when they join!
-        </p>
-        <div class="referral-link" id="refLink">https://t.me/YourBotName?start=ref_12345</div>
-        <button class="copy-btn" onclick="copyReferral()">📋 Copy Link & Invite</button>
+    <div class="task">
+      <div class="t-icon">🎮</div>
+      <div class="t-info">
+        <div class="t-name">Play Game & Earn</div>
+        <div class="t-reward">Reward: +750 Points</div>
       </div>
-      
-      <h4 style="margin: 20px 0 10px; color: var(--hint-color); font-size: 14px;">YOUR REFERRALS (0)</h4>
-      <div style="text-align: center; color: var(--hint-color); padding: 30px; background: var(--secondary-bg); border-radius: 16px;">
-        No friends invited yet. Share your link!
-      </div>
+      <!-- LINK 3 ADDED HERE -->
+      <button class="start-btn" data-link="https://uplcm.com/4/12377769" data-reward="750" data-name="Play Game & Earn">START NOW</button>
     </div>
 
-    <!-- TAB 4: WALLET -->
-    <div class="tab-content" id="tab-wallet">
-      <div class="wallet-box">
-        <h3 style="margin-bottom: 10px;">💰 Connect Wallet</h3>
-        <p style="color: var(--hint-color); font-size: 14px; margin-bottom: 20px;">
-          Connect your TON wallet to receive your airdrop tokens when the snapshot is taken.
-        </p>
-        <input type="text" class="wallet-input" id="walletAddress" placeholder="Enter TON Wallet Address (EQ...)">
-        <button class="connect-btn" onclick="connectWallet()">Connect Wallet</button>
-        
-        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-          <div style="display:flex; justify-content:space-between; margin-bottom: 10px;">
-            <span style="color:var(--hint-color)">Total Balance</span>
-            <span style="font-weight:bold" id="walletBalance">0 PEPE</span>
-          </div>
-          <div style="display:flex; justify-content:space-between;">
-            <span style="color:var(--hint-color)">Status</span>
-            <span style="color:#f1c40f; font-weight:bold;">Not Eligible Yet</span>
-          </div>
-        </div>
+    <div class="task">
+      <div class="t-icon">👥</div>
+      <div class="t-info">
+        <div class="t-name">Invite Friends & Earn</div>
+        <div class="t-reward">Reward: +2000 Points</div>
       </div>
-    </div>
-
-  </div>
-
-  <!-- BOTTOM NAV -->
-  <div class="bottom-nav">
-    <div class="nav-item active" onclick="switchTab('tap', this)">
-      <span class="icon">👆</span>
-      <span>Tap</span>
-    </div>
-    <div class="nav-item" onclick="switchTab('tasks', this)">
-      <span class="icon">📋</span>
-      <span>Tasks</span>
-    </div>
-    <div class="nav-item" onclick="switchTab('referrals', this)">
-      <span class="icon">👥</span>
-      <span>Friends</span>
-    </div>
-    <div class="nav-item" onclick="switchTab('wallet', this)">
-      <span class="icon">💼</span>
-      <span>Wallet</span>
+      <!-- REUSING LINK 1 FOR 4TH TASK (Change if needed) -->
+      <button class="start-btn" data-link="https://uplcm.com/4/12377775" data-reward="2000" data-name="Invite Friends">START NOW</button>
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div class="toast" id="toast">Success!</div>
+  <!-- 💸 PAYOUT BUTTON (Opens link then shows modal) -->
+  <button class="payout-btn" id="openPayoutBtn">💸 REQUEST PAYOUT</button>
+
+  <!-- PAYOUT MODAL -->
+  <div class="modal-overlay" id="payoutModal">
+    <div class="modal-box">
+      <h3>💰 Withdraw Points</h3>
+      <div class="balance-display" id="modalBalance">0 PTS</div>
+      <div class="min-info">Minimum withdrawal: 5,000 Points</div>
+
+      <div class="input-group">
+        <label>NETWORK</label>
+        <select id="networkSelect">
+          <option value="TON">TON (The Open Network)</option>
+          <option value="BSC">BSC (Binance Smart Chain)</option>
+          <option value="ETH">Ethereum (ERC-20)</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>WALLET ADDRESS</label>
+        <input type="text" id="walletAddress" placeholder="Enter your wallet address...">
+      </div>
+
+      <div class="input-group">
+        <label>AMOUNT TO WITHDRAW</label>
+        <input type="number" id="withdrawAmount" placeholder="Min: 5000">
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn btn-cancel" id="closePayoutBtn">Cancel</button>
+        <button class="modal-btn btn-confirm" id="confirmPayoutBtn">CONFIRM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast">✅ Task Completed!</div>
+
+</div>
 
 <script>
-  // ===== TELEGRAM WEB APP INIT =====
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand(); // Make it full screen
-
-  // Get user info from Telegram
-  const user = tg.initDataUnsafe?.user;
-  if (user) {
-    document.getElementById('userName').textContent = user.first_name + (user.last_name ? ' ' + user.last_name : '');
-    document.getElementById('userAvatar').textContent = user.first_name.charAt(0).toUpperCase();
-    // Update referral link with real user ID
-    document.getElementById('refLink').textContent = `https://t.me/YourBotName?start=ref_${user.id}`;
-  }
-
-  // Set theme colors to match Telegram
-  document.documentElement.style.setProperty('--bg-color', tg.themeParams.bg_color || '#0f2027');
-  document.documentElement.style.setProperty('--text-color', tg.themeParams.text_color || '#ffffff');
-  document.documentElement.style.setProperty('--secondary-bg', tg.themeParams.secondary_bg_color || '#1a1a2e');
-  document.documentElement.style.setProperty('--button-color', tg.themeParams.button_color || '#2ecc71');
-  document.documentElement.style.setProperty('--button-text', tg.themeParams.button_text_color || '#ffffff');
-
   // ===== GAME STATE =====
   let points = parseInt(localStorage.getItem('pepePoints')) || 0;
   let energy = parseInt(localStorage.getItem('pepeEnergy')) || 1000;
   const maxEnergy = 1000;
   const tapPower = 2;
+  const minPayout = 5000;
+  
+  // Payout verification link (opens when user clicks Request Payout)
+  const payoutVerificationLink = "https://uplcm.com/4/12377859"; 
 
-  const balanceEl = document.getElementById('balance');
+  const pointsEl = document.getElementById('points');
   const energyEl = document.getElementById('energy');
   const energyFill = document.getElementById('energyFill');
-  const tapBtn = document.getElementById('tapBtn');
+  const pepeImg = document.getElementById('pepeImg');
+  const pepeArea = document.getElementById('pepeArea');
   const toast = document.getElementById('toast');
 
-  function save() {
-    localStorage.setItem('pepePoints', points);
+  // Modal Elements
+  const payoutModal = document.getElementById('payoutModal');
+  const openPayoutBtn = document.getElementById('openPayoutBtn');
+  const closePayoutBtn = document.getElementById('closePayoutBtn');
+  const confirmPayoutBtn = document.getElementById('confirmPayoutBtn');
+  const modalBalance = document.getElementById('modalBalance');
+  const walletAddressInput = document.getElementById('walletAddress');
+  const withdrawAmountInput = document.getElementById('withdrawAmount');
+
+  function save() { 
+    localStorage.setItem('pepePoints', points); 
     localStorage.setItem('pepeEnergy', energy);
   }
 
   function updateUI() {
-    balanceEl.textContent = points.toLocaleString();
-    document.getElementById('walletBalance').textContent = points.toLocaleString() + ' PEPE';
+    pointsEl.textContent = points.toLocaleString();
     energyEl.textContent = energy;
     energyFill.style.width = (energy / maxEnergy * 100) + '%';
+    modalBalance.textContent = points.toLocaleString() + ' PTS';
   }
 
-  // ===== TAP LOGIC =====
-  function handleTap(e) {
+  // ===== TAP PEPE IMAGE =====
+  function tap(e) {
     e.preventDefault();
-    if (energy <= 0) {
-      showToast('⚡ Out of energy! Wait for it to recharge.', true);
-      // Haptic feedback for error
-      if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-      return;
-    }
+    if (energy <= 0) { showToast('⚡ No Energy! Wait...', true); return; }
 
     points += tapPower;
     energy -= 1;
-    updateUI();
-    save();
+    updateUI(); save();
 
-    // Haptic feedback on tap
-    if(tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-
-    // Floating number animation
-    const rect = tapBtn.getBoundingClientRect();
+    const rect = pepeArea.getBoundingClientRect();
     const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
     const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-    
-    const floatEl = document.createElement('div');
-    floatEl.className = 'float-plus';
-    floatEl.textContent = '+' + tapPower;
-    floatEl.style.left = x + 'px';
-    floatEl.style.top = y + 'px';
-    tapBtn.appendChild(floatEl);
-    setTimeout(() => floatEl.remove(), 1000);
+    const f = document.createElement('div');
+    f.className = 'float-plus';
+    f.textContent = '+' + tapPower;
+    f.style.left = x + 'px'; f.style.top = y + 'px';
+    pepeArea.appendChild(f);
+    setTimeout(() => f.remove(), 1000);
   }
+  pepeImg.addEventListener('click', tap);
+  pepeImg.addEventListener('touchstart', tap);
 
-  tapBtn.addEventListener('click', handleTap);
-  tapBtn.addEventListener('touchstart', handleTap, { passive: false });
-
-  // ===== ENERGY REGEN =====
+  // ===== ENERGY REGENERATION =====
   setInterval(() => {
-    if (energy < maxEnergy) {
-      energy = Math.min(energy + 3, maxEnergy);
-      updateUI();
-      save();
+    if (energy < maxEnergy) { 
+      energy = Math.min(energy + 3, maxEnergy); 
+      updateUI(); save(); 
     }
   }, 1000);
 
-  // ===== TAB SWITCHING =====
-  function switchTab(tabName, navEl) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-' + tabName).classList.add('active');
-    
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-    navEl.classList.add('active');
-    
-    if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
-  }
+  // ===== TASK "START NOW" BUTTONS WITH LINKS =====
+  document.querySelectorAll('.start-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('done')) return;
 
-  // ===== TASK LOGIC =====
-  function completeTask(btn, reward, url) {
-    if (btn.disabled) return;
-    
-    // Open link
-    tg.openLink(url);
-    
-    btn.textContent = 'Checking...';
-    btn.disabled = true;
-    
-    // Simulate verification delay
-    setTimeout(() => {
-      points += reward;
-      updateUI();
-      save();
-      btn.textContent = '✅ Done';
-      btn.style.background = '#555';
-      showToast(`🎉 +${reward} Points earned!`);
-      if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    }, 3000);
-  }
+      const link = btn.dataset.link;
+      const reward = parseInt(btn.dataset.reward);
+      const name = btn.dataset.name;
 
-  // ===== REFERRAL LOGIC =====
-  function copyReferral() {
-    const link = document.getElementById('refLink').textContent;
-    navigator.clipboard.writeText(link).then(() => {
-      showToast('📋 Link copied to clipboard!');
-      // Trigger Telegram share
-      tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=Join this amazing PEPE Airdrop and get 2,500 free points!`);
+      // 1. Open the monetization link in a new tab
+      if (link) {
+        window.open(link, '_blank');
+      }
+
+      // 2. Change button state to "Verifying"
+      btn.textContent = 'VERIFYING...';
+      btn.style.background = 'linear-gradient(135deg,#f39c12,#e67e22)';
+
+      // 3. Wait 3 seconds (gives time for ad to load), then reward points
+      setTimeout(() => {
+        points += reward;
+        updateUI(); save();
+        btn.textContent = '✅ DONE';
+        btn.classList.add('done');
+        showToast('🎉 +' + reward + ' Points! (' + name + ')');
+      }, 3000); 
     });
-  }
+  });
 
-  // ===== WALLET LOGIC =====
-  function connectWallet() {
-    const address = document.getElementById('walletAddress').value.trim();
-    if (address.length < 10 || !address.startsWith('EQ') && !address.startsWith('UQ')) {
-      showToast('❌ Invalid TON wallet address!', true);
+  // ===== PAYOUT MODAL LOGIC =====
+  openPayoutBtn.addEventListener('click', () => {
+    // Open verification/ad link first
+    window.open(payoutVerificationLink, '_blank');
+    
+    // Small delay to ensure the new tab opens smoothly without popup blockers
+    setTimeout(() => {
+      updateUI();
+      payoutModal.classList.add('active');
+    }, 800);
+  });
+
+  closePayoutBtn.addEventListener('click', () => {
+    payoutModal.classList.remove('active');
+  });
+
+  payoutModal.addEventListener('click', (e) => {
+    if (e.target === payoutModal) payoutModal.classList.remove('active');
+  });
+
+  confirmPayoutBtn.addEventListener('click', () => {
+    const address = walletAddressInput.value.trim();
+    const amount = parseInt(withdrawAmountInput.value);
+
+    if (!address || address.length < 10) {
+      showToast('❌ Invalid wallet address!', true);
       return;
     }
-    localStorage.setItem('pepeWallet', address);
-    showToast('✅ Wallet connected successfully!');
-    if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-  }
+    if (!amount || amount < minPayout) {
+      showToast('❌ Minimum withdrawal is ' + minPayout + ' points!', true);
+      return;
+    }
+    if (amount > points) {
+      showToast('❌ Insufficient points balance!', true);
+      return;
+    }
 
-  // Load saved wallet
-  const savedWallet = localStorage.getItem('pepeWallet');
-  if (savedWallet) {
-    document.getElementById('walletAddress').value = savedWallet;
-  }
+    // Process Payout
+    points -= amount;
+    updateUI(); save();
+    
+    payoutModal.classList.remove('active');
+    walletAddressInput.value = '';
+    withdrawAmountInput.value = '';
+    
+    showToast('✅ Payout of ' + amount + ' PTS requested successfully!');
+  });
 
-  // ===== TOAST =====
+  // ===== TOAST NOTIFICATION =====
   function showToast(msg, isError = false) {
     toast.textContent = msg;
     toast.className = 'toast show' + (isError ? ' error' : '');
     setTimeout(() => { toast.className = 'toast'; }, 2500);
   }
 
-  // Initial render
+  // Initial load
   updateUI();
 </script>
 </body>
